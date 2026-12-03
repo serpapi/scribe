@@ -56,7 +56,19 @@ async function askUser(query) {
  * Show help information in the console.
  */
 function showHelp() {
-    const helpMessage = `Help not available yet!`;
+    const helpMessage = `Usage: scribe "https://youtu.be/gzF7aHxk4Y4" [options...]
+
+OPTIONS:
+-o "/path/to/book.epub"    Path for the exported file.
+-format epub               The exported file format. Must be one of these formats:
+                           ${outputFormats.join(", ")}
+-lang "en-us"              The requested language for the video transcript. The video
+                           may only be available in its original language.
+-login                     Log in with SerpApi and save API key to ~/.scribe-settings
+
+More information about Scribe:
+https://github.com/serpapi/scribe
+`;
     console.log(helpMessage);
 }
 

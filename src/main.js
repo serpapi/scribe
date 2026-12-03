@@ -49,15 +49,6 @@ export function checkCmdExists(command) {
 }
 
 /**
- * Removes the "Chapter X:" text from chapter titles. This is only needed until this SerpApi bug is fixed: https://github.com/serpapi/public-roadmap/issues/4629
- * @param {string} title A chapter title.
- * @returns {string} The cleaned chapter title.
- */
-function cleanTitle(title) {
-    return title.replace(/^(?:\s*Chapter\s+\d+\s*:\s*)+/i, '');
-}
-
-/**
  * Saves the book in the specified file format using Pandoc, and returns the absolute path to the file.
  * @param {VideoSettings} settings The video settings configuration. This reads the `setting.outputFormat` key.
  * @param {string} bookText The Markdown-formatted text for the book.
@@ -251,7 +242,7 @@ keywords: [${settings.videoTags.toString()}]
     for (let chapter of chapters) {
         // Add chapter title
         if (chapter?.chapter) {
-            bookText += `# ${cleanTitle(chapter.chapter)}\n\n`;
+            bookText += `# ${chapter.chapter}\n\n`;
         } else {
             bookText += "# Transcript\n\n";
         }

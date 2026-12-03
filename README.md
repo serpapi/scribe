@@ -12,3 +12,13 @@ Scribe uses the [YouTube Video API](https://serpapi.com/youtube-video-api) and [
 - Timestamp links are added for quickly checking a section in the original video
 
 This is still in early development!
+
+**CLI usage:**
+
+```shell
+node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format epub -lang en-GB -o "New Vegas.epub"
+```
+
+Use `-help` to see all arguments.
+
+**Arguments:**
