@@ -153,13 +153,12 @@ export function getYtdlpVideoInfo(videoId) {
         publishDate = result.upload_date.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
     }
     // Return data
-    // TODO: parse video tags from description
     const data = {
         videoUrl: (result?.webpage_url || `https://www.youtube.com/watch?v=${videoId}`),
         videoTitle: (result?.title || "Unknown Title"),
         videoCreator: (result?.uploader || "Unknown Creator"),
         videoDate: (publishDate || ""),
-        videoTags: [],
+        videoTags: (result?.tags || []),
         videoDescription: (result?.description || ""),
         videoChaptersGenerated: ignoreChapters
     }
