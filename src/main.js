@@ -6,6 +6,7 @@ import { error } from "node:console";
 
 /**
  * @typedef {Object} VideoSettings
+ * @property {string} settings.engine The engine to use for fetching video information and transcripts.
  * @property {string} settings.serpApiKey The API key for SerpApi.
  * @property {string} settings.currentDir The absolute path to the current working directory. The exported file will be stored there if an output path was not specified.
  * @property {string} settings.videoId The ID for the YouTube video.
@@ -26,6 +27,9 @@ export const outputFormats = ["markdown", "html", "epub", "txt", "rtf"];
 
 // List of valid languages for SerpApi YouTube Video Transcript API
 export const serpLangs = supportedLangs;
+
+// List of valid engines for video data and transcriptions
+export const supportedEngines = ["serpapi", "ytdlp"];
 
 /**
  * Checks if a given command or executable is available to the system.
@@ -120,11 +124,54 @@ export async function getAccountInfo(apiKey) {
 }
 
 /**
- * Get the URL, title, creator, and publish date of a YouTube video with SerpApi, and return them in a JSON object ready for appending to a VideoSettings object.
+ * Get information about a YouTube video with an installed copy of yt-dlp, returned in a JSON object ready for appending to a VideoSettings object.
+ * @param {string} videoId The ID of the YouTube video.
+ * @returns {object}
+ */
+export function getYtdlpVideoInfo(videoId) {
+    let result;
+    try {
+        const out = execFileSync(
+            "yt-dlp",
+            ["-J", "--no-warnings", "--skip-download", videoId],
+            { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }
+        );
+        result = JSON.parse(out);
+    } catch {
+        throw new Error(error);
+    }
+    // Check if YouTube's chapters should be ignored
+    // YouTube requires that manual chapters go in the description and start with "00:00", so we can check that: https://support.google.com/youtube/answer/9884579?hl=en
+    // "0:00" also seems to be a valid timestamp, so check for both
+    let ignoreChapters = true;
+    if (result?.description?.includes("0:00")) {
+        ignoreChapters = false
+    }
+    // Convert date to Pandoc's preferred YYYY-MM-DD format
+    let publishDate;
+    if (result?.upload_date) {
+        publishDate = result.upload_date.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+    }
+    // Return data
+    // TODO: parse video tags from description
+    const data = {
+        videoUrl: (result?.webpage_url || `https://www.youtube.com/watch?v=${videoId}`),
+        videoTitle: (result?.title || "Unknown Title"),
+        videoCreator: (result?.uploader || "Unknown Creator"),
+        videoDate: (publishDate || ""),
+        videoTags: [],
+        videoDescription: (result?.description || ""),
+        videoChaptersGenerated: ignoreChapters
+    }
+    return data;
+}
+
+/**
+ * Get information about a YouTube video with SerpApi, returned in a JSON object ready for appending to a VideoSettings object.
  * @param {string} videoId The ID of the YouTube video.
  * @param {string} serpApiKey The API key for SerpApi.
  * @param {string} langCode The language code to use for the search.
- * @returns {Promise<object>} The object with `videoUrl`, `videoTitle`, `videoCreator`, and `videoDate` keys.
+ * @returns {object}
  */
 export async function getSerpVideoInfo(videoId, serpApiKey, langCode) {
     let result;

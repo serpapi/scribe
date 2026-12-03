@@ -5,7 +5,7 @@
 import os from "node:os";
 import * as readline from 'node:readline/promises';
 import path from 'path';
-import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs } from './main.js';
+import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo } from './main.js';
 import { loadEnvFile, env, stdin, stdout } from 'node:process';
 import fs from 'node:fs';
 
@@ -59,9 +59,11 @@ function showHelp() {
     const helpMessage = `Usage: scribe "https://youtu.be/gzF7aHxk4Y4" [options...]
 
 OPTIONS:
+-engine "serpapi"          Engine to fetch video information and transcript. Must be
+                           one of these: ${supportedEngines.join(", ")}.
 -o "/path/to/book.epub"    Path for the exported file.
 -format epub               The exported file format. Must be one of these formats:
-                           ${outputFormats.join(", ")}
+                           ${outputFormats.join(", ")}.
 -lang "en-us"              The requested language for the video transcript. The video
                            may only be available in its original language.
 -login                     Log in with SerpApi and save API key to ~/.scribe-settings
@@ -98,28 +100,45 @@ async function main() {
         console.log("Pandoc is required but is not installed. Get it from here: https://pandoc.org/installing.html\n");
         process.exit(1);
     }
-    // Set API key
-    if (args.hasOwnProperty("login")) {
-        settings.serpApiKey = await saveApiKey(envFilePath);
-    } else if (env.SERPAPI_KEY) {
-        settings.serpApiKey = env.SERPAPI_KEY;
+    // Pick the engine for video data and transcription
+    if (!args.hasOwnProperty("engine")) {
+        console.log("No engine specified, defaulting to SerpApi.");
+        settings.engine = "serpapi";
+    } else if (supportedEngines.includes(args.engine)) {
+        settings.engine = args.engine;
     } else {
-        // For now, SerpApi is the only supported provider
-        console.log(`No SerpAPI key found in ${envFilePath}`);
-        settings.serpApiKey = await saveApiKey(envFilePath);
-    }
-    // Check for valid account and enough searches for request
-    let accountData;
-    try {
-        accountData = await getAccountInfo(settings.serpApiKey);
-    } catch (e) {
-        console.log("Error logging into SerpApi:", e.message);
+        console.log(`Invalid engine, try again with one of these options: ${supportedEngines.join(', ')}`);
         process.exit(1);
     }
-    console.log(`Logged in with SerpApi account ${accountData["account_email"] || "(unknown email)"}`);
-    if (accountData?.total_searches_left !== undefined && accountData.total_searches_left < 2) {
-        console.log('Not enough SerpApi searches remaining! Check your account here: https://serpapi.com/dashboard');
-        process.exit(1);
+    // Check that selected engine is available and working
+    if (settings.engine === "serpapi") {
+        // Get SerpApi API key
+        if (args.hasOwnProperty("login")) {
+            settings.serpApiKey = await saveApiKey(envFilePath);
+        } else if (env.SERPAPI_KEY) {
+            settings.serpApiKey = env.SERPAPI_KEY;
+        } else {
+            settings.serpApiKey = await saveApiKey(envFilePath);
+        }
+        // Check account works
+        let accountData;
+        try {
+            accountData = await getAccountInfo(settings.serpApiKey);
+        } catch (e) {
+            console.log("Error logging into SerpApi:", e.message);
+            process.exit(1);
+        }
+        console.log(`Logged in with SerpApi account: ${accountData["account_email"] || "(unknown email)"}`);
+        if (accountData?.total_searches_left !== undefined && accountData.total_searches_left < 2) {
+            console.log('Not enough SerpApi searches remaining! Check your account here: https://serpapi.com/dashboard');
+            process.exit(1);
+        }
+    } else if (settings.engine === "ytdlp") {
+        const ytdlpInstalled = checkCmdExists("yt-dlp");
+        if (!ytdlpInstalled) {
+            console.log("yt-dlp is not installed. Get it from here: https://github.com/yt-dlp/yt-dlp#installation\n");
+            process.exit(1);
+        }
     }
     // Set default output directory, with override if specified
     settings.currentDir = path.resolve(process.cwd());
@@ -161,12 +180,22 @@ async function main() {
         console.log(`Invalid language, try again with one of these options: ${serpLangs.map(lang => lang.language_code).join(', ')}`);
         process.exit(1);
     }
-    // Get video information and transcript
+    // Get video information
+    let videoInfo, bookText;
     console.log("Fetching video information...");
-    let videoInfo = await getSerpVideoInfo(settings.videoId, settings.serpApiKey, settings.videoLang);
-    settings = {...settings, ...videoInfo};
+    if (settings.engine === "serpapi") {
+        videoInfo = await getSerpVideoInfo(settings.videoId, settings.serpApiKey, settings.videoLang);
+    } else if (settings.engine === "ytdlp") {
+        videoInfo = getYtdlpVideoInfo(settings.videoId);
+    }
+    settings = { ...settings, ...videoInfo };
+    // Get video transcript
     console.log('Fetching transcript...');
-    let bookText = await getSerpTranscript(settings);
+    // Allow yt-dlp engine to be tested before transcription support is finished
+    if (settings.engine === "ytdlp") {
+        settings.serpApiKey = env.SERPAPI_KEY;
+    }
+    bookText = await getSerpTranscript(settings);
     // Write file
     let savedFilePath = saveFile(settings, bookText);
     console.log(`Saved file: ${savedFilePath}`);
