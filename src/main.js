@@ -312,25 +312,27 @@ export async function getYtdlpTranscript(settings) {
     let thisParagraphStartMs;
     let i = 0;
     for (const event of json.events) {
+        // 
         // Skip lines without any text strings
         if (!"segs" in event) continue;
         let line = "";
         // Combine all text segments
         for (const segment of (event?.segs || [])) {
+            // Skip segments without any text
             if (!"utf8" in segment) continue;
+            // Skip segments that are only a line break or empty character
+            if (segment.utf8 === "\n" || segment.utf8 === "") continue;
+            // Add the segment to the line
             line += segment.utf8;
         }
         // Set this as the paragraph's video start time, if one is not already present
         if (!thisParagraphStartMs) thisParagraphStartMs = event.tStartMs;
-        // Skip lines that are only a line break
-        if (line === "\n") continue;
         // Replace line breaks with spaces
-        line = line.replaceAll("\n", " ");
+        line = line.replaceAll("\n", "");
         // Remove leading line dash from some lines
         line = line.replace(/^\s*-\s*/, "");
         // Skip lines in the transcript that are only sounds, like "[upbeat music]" or "[laughing]"
         if (isSoundOnly(line)) continue;
-        // Add this line to the current paragraph
         if (thisParagraph === "") {
             // This line starts a new paragraph
             thisParagraph = line;
@@ -351,6 +353,8 @@ export async function getYtdlpTranscript(settings) {
             thisParagraph += ` ${line}`;
         }
     }
+    // Fix duplicate spaces
+    bookText = bookText.replaceAll("  ", " ");
     // Add a chapter at the end for the video description
     if (settings.videoDescription) {
         bookText += `# Description\n\n${settings.videoDescription}`;
