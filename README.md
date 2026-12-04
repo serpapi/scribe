@@ -2,7 +2,7 @@
 
 Scribe is a tool for converting YouTube videos into eBooks that you can read on any device. You can install Scribe as a command-line application or self-hosted web service.
 
-Scribe uses the [YouTube Video API](https://serpapi.com/youtube-video-api) and [YouTube Video Transcript API](https://serpapi.com/youtube-video-transcript) from [SerpApi](https://serpapi.com/) for retrieving video information, and [Pandoc](https://pandoc.org/) for file exports.
+Scribe uses the [YouTube Video API](https://serpapi.com/youtube-video-api) and [YouTube Video Transcript API](https://serpapi.com/youtube-video-transcript) from [SerpApi](https://serpapi.com/) for retrieving video information, and [Pandoc](https://pandoc.org/) for file exports. The [yt-dlp](https://github.com/yt-dlp/yt-dlp) tool is also supported for fetching YouTube information.
 
 **Features:**
 - Save books as ePub format, ideal for most e-readers and [Send to Kindle](https://www.amazon.com/sendtokindle)

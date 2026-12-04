@@ -5,7 +5,7 @@
 import os from "node:os";
 import * as readline from 'node:readline/promises';
 import path from 'path';
-import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo } from './main.js';
+import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo, getYtdlpTranscript } from './main.js';
 import { loadEnvFile, env, stdin, stdout } from 'node:process';
 import fs from 'node:fs';
 
@@ -192,10 +192,11 @@ async function main() {
     // Get video transcript
     console.log('Fetching transcript...');
     // Allow yt-dlp engine to be tested before transcription support is finished
-    if (settings.engine === "ytdlp") {
-        settings.serpApiKey = env.SERPAPI_KEY;
+    if (settings.engine === "serpapi") {
+        bookText = await getSerpTranscript(settings);
+    } else if (settings.engine === "ytdlp") {
+        bookText = await getYtdlpTranscript(settings);
     }
-    bookText = await getSerpTranscript(settings);
     // Write file
     let savedFilePath = saveFile(settings, bookText);
     console.log(`Saved file: ${savedFilePath}`);
