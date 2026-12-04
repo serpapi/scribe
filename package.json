@@ -4,7 +4,7 @@
   "description": "Convert a YouTube video into an eBook for easy reading.",
   "main": "src/cli.js",
   "scripts": {
-    "test": "node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format epub -lang en-GB -o test.epub",
+    "test": "mkdir -p test; node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format html -lang en-GB -engine serpapi -o test/serpapi.html; node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format html -lang en-GB -engine ytdlp -o test/ytdlp.html;",
     "update-langs": "curl --output './src/serpapi-transcript-languages.json' 'https://serpapi.com/youtube-video-transcript-languages.json'"
   },
   "repository": {

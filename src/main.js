@@ -312,11 +312,16 @@ export async function getYtdlpTranscript(settings) {
     let thisParagraphStartMs;
     let i = 0;
     for (const event of json.events) {
-        let line = event?.segs?.[0]?.utf8;
+        // Skip lines without any text strings
+        if (!"segs" in event) continue;
+        let line = "";
+        // Combine all text segments
+        for (const segment of (event?.segs || [])) {
+            if (!"utf8" in segment) continue;
+            line += segment.utf8;
+        }
         // Set this as the paragraph's video start time, if one is not already present
         if (!thisParagraphStartMs) thisParagraphStartMs = event.tStartMs;
-        // Skip lines without a valid text string
-        if (!line) continue;
         // Skip lines that are only a line break
         if (line === "\n") continue;
         // Replace line breaks with spaces

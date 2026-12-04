@@ -191,7 +191,6 @@ async function main() {
     settings = { ...settings, ...videoInfo };
     // Get video transcript
     console.log('Fetching transcript...');
-    // Allow yt-dlp engine to be tested before transcription support is finished
     if (settings.engine === "serpapi") {
         bookText = await getSerpTranscript(settings);
     } else if (settings.engine === "ytdlp") {
