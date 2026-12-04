@@ -149,6 +149,28 @@ keywords: [${settings.videoTags.toString()}]
 `;
 }
 
+function convertTimestamp(videoId, timeMs, timeText = null) {
+    let timestamp = Math.floor(timeMs / 1000);
+    // Create human-readable timestamp if it's not provided
+    // Source: https://stackoverflow.com/a/57525637
+    if (!timeText) {
+        // Get hours from milliseconds
+        var hours = timeMs / (1000 * 60 * 60);
+        var absoluteHours = Math.floor(hours);
+        var h = absoluteHours > 9 ? absoluteHours : '0' + absoluteHours;
+        // Get remainder from hours and convert to minutes
+        var minutes = (hours - absoluteHours) * 60;
+        var absoluteMinutes = Math.floor(minutes);
+        var m = absoluteMinutes > 9 ? absoluteMinutes : '0' + absoluteMinutes;
+        // Get remainder from minutes and convert to seconds
+        var seconds = (minutes - absoluteMinutes) * 60;
+        var absoluteSeconds = Math.floor(seconds);
+        var s = absoluteSeconds > 9 ? absoluteSeconds : '0' + absoluteSeconds;
+        timeText = "00" ? m + ':' + s : h + ':' + m + ':' + s;
+    }
+    return `[[${timeText}](https://youtu.be/${videoId}?t=${timestamp})]`;
+}
+
 /**
  * Get information about a YouTube video with an installed copy of yt-dlp, returned in a JSON object ready for appending to a VideoSettings object.
  * @param {string} videoId The ID of the YouTube video.
@@ -287,8 +309,12 @@ export async function getYtdlpTranscript(settings) {
     // TODO: Implement chapter parsing
     let bookText = `${createMarkdownHeader(settings)}# Transcript\n\n`;
     let thisParagraph = "";
+    let thisParagraphStartMs;
+    let i = 0;
     for (const event of json.events) {
         let line = event?.segs?.[0]?.utf8;
+        // Set this as the paragraph's video start time, if one is not already present
+        if (!thisParagraphStartMs) thisParagraphStartMs = event.tStartMs;
         // Skip lines without a valid text string
         if (!line) continue;
         // Skip lines that are only a line break
@@ -304,10 +330,17 @@ export async function getYtdlpTranscript(settings) {
             // This line starts a new paragraph
             thisParagraph = line;
         } else if (thisParagraph.length > 250 && (line.endsWith(".") || line.endsWith("?"))) {
-            // If the current paragraph is over 250 characters, and this line ends in a sentence, end the paragraph with this line and add it to the book text
+            // This line should end the paragraph and start a new one
             thisParagraph += ` ${line}`;
+            // For every 5 paragraphs, add a linked timestamp
+            if (i % 5 === 0) {
+                thisParagraph += ` ${convertTimestamp(settings.videoId, thisParagraphStartMs)}`;
+            }
+            // Start new paragraph
             bookText += `${thisParagraph}\n\n`;
             thisParagraph = "";
+            thisParagraphStartMs = null;
+            i++;
         } else {
             // Add this line to the current paragraph
             thisParagraph += ` ${line}`;
@@ -383,8 +416,7 @@ export async function getSerpTranscript(settings) {
             bookText += value.snippet;
             // For every 10 snippets, add a linked timestamp
             if (i % 10 === 0) {
-                let timestamp = value.start_ms / 1000;
-                bookText += ` [[${value.start_time_text}](https://youtu.be/${settings.videoId}?t=${timestamp})]`;
+                bookText += ` ${convertTimestamp(settings.videoId, value.start_ms, value.start_time_text)}`;
             }
             bookText += "\n\n";
         }
