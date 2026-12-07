@@ -54,56 +54,80 @@
 
     <!-- Main container -->
     <div class="container pt-3 pt-lg-5">
+        <!-- Error card -->
+        <% if (locals?.errorMessage) { %>
+            <div class="alert alert-danger" role="alert">
+                <b>Error:</b> <%= locals.errorMessage %>
+            </div>
+        <% } %>
         <!-- Book download card -->
         <div class="card mb-3 mb-md-4">
             <div class="card-body">
-                <h5 class="card-title">Save new book</h5>
-                <p class="card-text">Start here to convert a YouTube video into an eBook.</p>
-                <!-- YouTube video URL -->
-                <div class="mb-3">
-                    <label for="scribe-video-url" class="form-label">YouTube video URL</label>
-                    <input type="url" class="form-control" id="scribe-video-url" placeholder="https://www.youtube.com/watch?v=gzF7aHxk4Y4">
+                <form action="/" method="POST">
+                    <h5 class="card-title">Save new book</h5>
+                    <p class="card-text">Start here to convert a YouTube video into an eBook.</p>
+                    <!-- YouTube video URL -->
+                    <div class="mb-3">
+                        <label for="scribe-video-url" class="form-label">YouTube video URL</label>
+                        <input type="url" class="form-control" id="scribe-video-url" name="url" placeholder="https://www.youtube.com/watch?v=gzF7aHxk4Y4">
+                    </div>
+                    <!-- File format -->
+                    <div class="mb-3">
+                        <label for="scribe-format" class="form-label">File format</label>
+                        <select class="form-select" id="scribe-format" name="format">
+                            <% for(let format of locals.outputFormats ) { %>
+                                <option value="<%= format %>" <%=format==="epub" ? "selected" : "" %> >
+                                    <%= format %>
+                                </option>
+                                <% } %>
+                        </select>
+                    </div>
+                    <!-- Engine -->
+                    <div class="mb-3">
+                        <label for="scribe-engine" class="form-label">Engine for extracting video information and transcript</label>
+                        <select class="form-select" id="scribe-engine" name="engine">
+                            <% for(let engine of locals.supportedEngines ) { %>
+                                <option value="<%= engine %>" <%=engine==="serpapi" ? "selected" : "" %> >
+                                    <%= engine %>
+                                        <%=engine==="serpapi" ? "(recommended)" : "" %>
+                                </option>
+                                <% } %>
+                        </select>
+                    </div>
+                    <!-- Language -->
+                    <div class="mb-3">
+                        <label for="scribe-language" class="form-label">Preferred language</label>
+                        <select class="form-select" id="scribe-language" name="language">
+                            <% for(let lang of locals.supportedLangs ) { %>
+                                <option value="<%= lang.language_code %>" <%=lang.language_code===locals.userLang ? "selected" : "" %> >
+                                    <%= lang.language_name %>
+                                </option>
+                                <% } %>
+                        </select>
+                    </div>
+                    <!-- Submit button -->
+                    <button type="submit" class="btn btn-primary w-100" id="scribe-start">Start conversion</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit modal -->
+    <div id="submit-modal" class="modal fade" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <p>The eBook is being generated, please wait.</p>
+                        <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
                 </div>
-                <!-- File format -->
-                <div class="mb-3">
-                    <label for="scribe-format" class="form-label">File format</label>
-                    <select class="form-select" id="scribe-format">
-                        <% for(let format of locals.outputFormats ) { %>
-                            <option value="<%= format %>" <%=format==="epub" ? "selected" : "" %> >
-                                <%= format %>
-                            </option>
-                            <% } %>
-                    </select>
-                </div>
-                <!-- Engine -->
-                <div class="mb-3">
-                    <label for="scribe-engine" class="form-label">Engine for extracting video information and transcript</label>
-                    <select class="form-select" id="scribe-engine">
-                        <% for(let engine of locals.supportedEngines ) { %>
-                            <option value="<%= engine %>" <%=engine==="serpapi" ? "selected" : "" %> >
-                                <%= engine %> <%=engine==="serpapi" ? "(recommended)" : "" %>
-                            </option>
-                            <% } %>
-                    </select>
-                </div>
-                <!-- Language -->
-                <div class="mb-3">
-                    <label for="scribe-language" class="form-label">Preferred language</label>
-                    <select class="form-select" id="scribe-language">
-                        <% for(let lang of locals.supportedLangs ) { %>
-                            <option value="<%= lang.language_code %>">
-                                <%= lang.language_name %>
-                            </option>
-                            <% } %>
-                    </select>
-                </div>
-                <!-- Submit button -->
-                <button type="button" class="btn btn-primary w-100" id="scribe-start">Start conversion</button>
             </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+    <script src="/web-script.js"></script>
 </body>
 
 </html>

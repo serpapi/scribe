@@ -33,6 +33,9 @@ export const serpLangs = supportedLangs;
 // List of valid engines for video data and transcriptions
 export const supportedEngines = ["serpapi", "ytdlp"];
 
+// Regex to find video ID in a YouTube URL, demo: https://regex101.com/r/0Plpyd/1
+export const youtubeRegex = /^.*(youtu\.be\/|embed\/|shorts\/|\?v=|\&v=)(?<videoID>[^#\&\?]*).*/;
+
 // Regex to check if a line of text in a transcript/subtitle is only a sound
 const isSoundOnly = s => /^\s*(\[[^\]]*\]\s*)+$/.test(s);
 

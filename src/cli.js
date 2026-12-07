@@ -5,14 +5,11 @@
 import os from "node:os";
 import * as readline from 'node:readline/promises';
 import path from 'path';
-import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo, getYtdlpTranscript, getArgs } from './main.js';
+import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo, getYtdlpTranscript, getArgs, youtubeRegex } from './main.js';
 import { loadEnvFile, env, stdin, stdout } from 'node:process';
 import fs from 'node:fs';
 
 const rl = readline.createInterface({ input: stdin, output: stdout });
-
-// Regex to find video ID in a YouTube URL, demo: https://regex101.com/r/0Plpyd/1
-const youtubeRegex = /^.*(youtu\.be\/|embed\/|shorts\/|\?v=|\&v=)(?<videoID>[^#\&\?]*).*/;
 
 // Load environment variables
 const envFilePath = path.resolve(os.homedir(), ".scribe-settings");
