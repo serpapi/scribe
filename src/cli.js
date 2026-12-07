@@ -5,7 +5,7 @@
 import os from "node:os";
 import * as readline from 'node:readline/promises';
 import path from 'path';
-import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo, getYtdlpTranscript } from './main.js';
+import { checkCmdExists, getAccountInfo, getSerpTranscript, getSerpVideoInfo, saveFile, outputFormats, serpLangs, supportedEngines, getYtdlpVideoInfo, getYtdlpTranscript, getArgs } from './main.js';
 import { loadEnvFile, env, stdin, stdout } from 'node:process';
 import fs from 'node:fs';
 
@@ -18,28 +18,6 @@ const youtubeRegex = /^.*(youtu\.be\/|embed\/|shorts\/|\?v=|\&v=)(?<videoID>[^#\
 const envFilePath = path.resolve(os.homedir(), ".scribe-settings");
 if (fs.existsSync(envFilePath)) {
     loadEnvFile(envFilePath);
-}
-
-/**
- * Get the list of arguments from command line and parse them as an object.
- * @returns {object}
- */
-function getArgs() {
-    const array = process.argv;
-    const result = {};
-    for (let i = 0; i < array.length; i++) {
-        const currentItem = array[i];
-        if (currentItem.startsWith('-')) {
-            // Remove all leading dashes
-            const cleanKey = currentItem.replace(/^-+/, '');
-            // Get the value and store it
-            const nextValue = array[i + 1];
-            result[cleanKey] = nextValue;
-        } else if (currentItem.startsWith('http')) {
-            result['url'] = currentItem;
-        }
-    }
-    return result;
 }
 
 /**

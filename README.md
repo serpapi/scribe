@@ -20,5 +20,3 @@ node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format epub -lang en-GB -o "New 
 ```
 
 Use `-help` to see all arguments.
-
-**Arguments:**

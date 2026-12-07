@@ -149,6 +149,7 @@ vite.config.ts.timestamp-*
 .turbo
 
 # Files generated with Scribe
+books/
 *.md
 !README.md
 *.html

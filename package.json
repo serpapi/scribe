@@ -36,6 +36,7 @@
   },
   "homepage": "https://github.com/serpapi/scribe#readme",
   "dependencies": {
+    "ejs": "^7.0.2",
     "express": "5.3.0",
     "serve-static": "2.2.1"
   }

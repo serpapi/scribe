@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scribe</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.12.1/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            padding-top: 56px;
+            /* Fixes for screens with insets */
+            padding-top: calc(56px + env(safe-area-inset-top, 0px));
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Fixes for screens with insets */
+        body,
+        .navbar {
+            padding-right: env(safe-area-inset-right);
+            padding-left: env(safe-area-inset-left);
+        }
+    </style>
+    <!-- Theme colors -->
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#343a40">
+    <meta name="theme-color" content="#e9ecef">
+</head>
+
+<body class="bg-body-tertiary">
+    <!-- Navigation bar -->
+    <nav class="navbar bg-body-secondary fixed-top navbar-expand-sm border-bottom shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Scribe</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://github.com/serpapi/scribe" target="_blank">
+                            More information
+                            <i class="bi bi-box-arrow-up-right mx-1"></i>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main container -->
+    <div class="container pt-3 pt-lg-5">
+        <!-- Book download card -->
+        <div class="card mb-3 mb-md-4">
+            <div class="card-body">
+                <h5 class="card-title">Save new book</h5>
+                <p class="card-text">Start here to convert a YouTube video into an eBook.</p>
+                <!-- YouTube video URL -->
+                <div class="mb-3">
+                    <label for="scribe-video-url" class="form-label">YouTube video URL</label>
+                    <input type="url" class="form-control" id="scribe-video-url" placeholder="https://www.youtube.com/watch?v=gzF7aHxk4Y4">
+                </div>
+                <!-- File format -->
+                <div class="mb-3">
+                    <label for="scribe-format" class="form-label">File format</label>
+                    <select class="form-select" id="scribe-format">
+                        <% for(let format of locals.outputFormats ) { %>
+                            <option value="<%= format %>" <%=format==="epub" ? "selected" : "" %> >
+                                <%= format %>
+                            </option>
+                            <% } %>
+                    </select>
+                </div>
+                <!-- Engine -->
+                <div class="mb-3">
+                    <label for="scribe-engine" class="form-label">Engine for extracting video information and transcript</label>
+                    <select class="form-select" id="scribe-engine">
+                        <% for(let engine of locals.supportedEngines ) { %>
+                            <option value="<%= engine %>" <%=engine==="serpapi" ? "selected" : "" %> >
+                                <%= engine %> <%=engine==="serpapi" ? "(recommended)" : "" %>
+                            </option>
+                            <% } %>
+                    </select>
+                </div>
+                <!-- Language -->
+                <div class="mb-3">
+                    <label for="scribe-language" class="form-label">Preferred language</label>
+                    <select class="form-select" id="scribe-language">
+                        <% for(let lang of locals.supportedLangs ) { %>
+                            <option value="<%= lang.language_code %>">
+                                <%= lang.language_name %>
+                            </option>
+                            <% } %>
+                    </select>
+                </div>
+                <!-- Submit button -->
+                <button type="button" class="btn btn-primary w-100" id="scribe-start">Start conversion</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js" integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
+</body>
+
+</html>
