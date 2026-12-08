@@ -142,7 +142,7 @@ function createMarkdownHeader(settings) {
 title: "${settings.videoTitle}"
 author: "${settings.videoCreator}"
 date: ${settings.videoDate}
-keywords: [${settings.videoTags.toString()}]
+keywords: [${settings?.videoTags ? settings.videoTags.toString() : ""}]
 ---
 
 **This file was converted with SerpApi Scribe: [https://github.com/serpapi/scribe](https://github.com/serpapi/scribe)**
