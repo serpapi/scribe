@@ -7,7 +7,7 @@ import serveStatic from "serve-static";
 import path from 'path';
 import fs from 'fs';
 import { loadEnvFile, env } from 'node:process';
-import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getSerpVideoInfo, getYtdlpVideoInfo, getAccountInfo, getSerpTranscript, getYtdlpTranscript } from "./main.js";
+import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getSerpVideoInfo, getYtdlpVideoInfo, getAccountInfo, getSerpTranscript, getYtdlpTranscript, saveFile } from "./main.js";
 
 const publicDir = path.resolve(import.meta.dirname, '../public');
 const booksDir = path.resolve(import.meta.dirname, '../books');
@@ -59,7 +59,6 @@ app.use(serveStatic(publicDir));
 app.use(express.urlencoded({ extended: true }));
 
 async function saveBook(req) {
-    let videoInfo, bookText;
     let returnData = {};
     // Check for a valid video URL
     const videoId = youtubeRegex.exec(req.body.url)?.groups?.videoID;
@@ -108,6 +107,7 @@ async function saveBook(req) {
         }
     }
     // Get video information with the requested engine
+    let videoInfo, bookText;
     console.log(`[${videoId}] Fetching video information...`);
     try {
         if (settings.engine === "serpapi") {
@@ -115,6 +115,7 @@ async function saveBook(req) {
         } else if (settings.engine === "ytdlp") {
             videoInfo = getYtdlpVideoInfo(settings.videoId);
         }
+        settings = { ...settings, ...videoInfo };
     } catch (e) {
         console.log(`[${videoId}] Error fetching video information:`, e);
         returnData["error"] = `Error fetching video information: ${e.message}`;
@@ -124,6 +125,7 @@ async function saveBook(req) {
     let ext;
     (settings.outputFormat === "markdown") ? ext = "md" : ext = settings.outputFormat;
     const fileName = `${settings.videoTitle} - ${settings.videoCreator} - ${videoId}.${ext}`;
+    settings.outputPath = path.resolve(booksDir, fileName);
     // Get video transcript with the requested engine
     console.log(`[${videoId}] Fetching video transcript...`);
     try {
@@ -137,8 +139,17 @@ async function saveBook(req) {
         returnData["error"] = `Error fetching video transcript: ${e.message}`;
         return returnData;
     }
-
-    // Return the data
+    // Write file
+    try {
+        const savedFilePath = saveFile(settings, bookText);
+        console.log(`[${videoId}] Saved file: ${savedFilePath}`);
+    } catch (e) {
+        console.log(`[${videoId}] Error saving file:`, e);
+        returnData["error"] = `Error saving file: ${e.message}`;
+        return returnData;
+    }
+    // Return a success confirmation
+    returnData["success"] = "true";
     return returnData;
 }
 
