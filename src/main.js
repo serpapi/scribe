@@ -205,6 +205,7 @@ export function getYtdlpVideoInfo(videoId) {
     }
     // Return data
     const data = {
+        videoId: videoId,
         videoUrl: (result?.webpage_url || `https://www.youtube.com/watch?v=${videoId}`),
         videoTitle: (result?.title || "Unknown Title"),
         videoCreator: (result?.uploader || "Unknown Creator"),
@@ -263,6 +264,7 @@ export async function getSerpVideoInfo(videoId, serpApiKey, langCode) {
     }
     // Return data
     const data = {
+        videoId: videoId,
         videoUrl: `https://www.youtube.com/watch?v=${videoId}`,
         videoTitle: (result?.title || "Unknown Title"),
         videoCreator: (result?.channel?.name || "Unknown Creator"),

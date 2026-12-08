@@ -7,7 +7,7 @@ import serveStatic from "serve-static";
 import path from 'path';
 import fs from 'fs';
 import { loadEnvFile, env } from 'node:process';
-import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getYtdlpVideoInfo } from "./main.js";
+import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getSerpVideoInfo, getYtdlpVideoInfo, getAccountInfo, getSerpTranscript, getYtdlpTranscript } from "./main.js";
 
 const publicDir = path.resolve(import.meta.dirname, '../public');
 const booksDir = path.resolve(import.meta.dirname, '../books');
@@ -71,16 +71,16 @@ async function saveBook(req) {
     }
     // Set initial conversion settings
     let settings = {
-        videoUrl: videoId,
+        videoId: videoId,
         engine: req.body.engine,
         serpApiKey: env.SERPAPI_KEY,
-        outputFormats: req.body.format,
+        outputFormat: req.body.format,
         videoLang: req.body.language
     }
-    // Check that SerpApi is available if that engine is selected
+    // Check that the selected engine is available
     if (settings.engine === "serpapi") {
         if (settings.serpApiKey) {
-            // Check account works
+            // Check account is valid
             let accountData;
             try {
                 accountData = await getAccountInfo(settings.serpApiKey);
@@ -90,19 +90,55 @@ async function saveBook(req) {
                 return returnData;
             }
             console.log(`[${videoId}] Logged in with SerpApi account: ${accountData["account_email"] || "(unknown email)"}`);
+            // Check if there are enough searches left
+            if (accountData?.total_searches_left !== undefined && accountData.total_searches_left < 2) {
+                console.log(`[${videoId}] Not enough SerpApi searches remaining! Check your account here: https://serpapi.com/dashboard`);
+                returnData["error"] = `Not enough SerpApi searches remaining! Check your account here: https://serpapi.com/dashboard`;
+                return returnData;
+            }
         } else {
+            console.log(`[${videoId}] Could not find an API key for SerpApi in the SERPAPI_KEY environment variable.`);
             returnData["error"] = "Could not find an API key for SerpApi in the SERPAPI_KEY environment variable."
             return returnData;
         }
-    }
-    // Check if yt-dlp is available if that engine is selected
-    if (settings.engine === "ytdlp") {
+    } else if (settings.engine === "ytdlp") {
         if (!ytdlpInstalled) {
             returnData["error"] = "Could not find an installation of yt-dlp on the server."
             return returnData;
         }
     }
-    // Get the video transcript with the requested engine
+    // Get video information with the requested engine
+    console.log(`[${videoId}] Fetching video information...`);
+    try {
+        if (settings.engine === "serpapi") {
+            videoInfo = await getSerpVideoInfo(settings.videoId, settings.serpApiKey, settings.videoLang);
+        } else if (settings.engine === "ytdlp") {
+            videoInfo = getYtdlpVideoInfo(settings.videoId);
+        }
+    } catch (e) {
+        console.log(`[${videoId}] Error fetching video information:`, e);
+        returnData["error"] = `Error fetching video information: ${e.message}`;
+        return returnData;
+    }
+    // Set file title based on title, creator, and video ID
+    let ext;
+    (settings.outputFormat === "markdown") ? ext = "md" : ext = settings.outputFormat;
+    const fileName = `${settings.videoTitle} - ${settings.videoCreator} - ${videoId}.${ext}`;
+    // Get video transcript with the requested engine
+    console.log(`[${videoId}] Fetching video transcript...`);
+    try {
+        if (settings.engine === "serpapi") {
+            bookText = await getSerpTranscript(settings);
+        } else if (settings.engine === "ytdlp") {
+            bookText = await getYtdlpTranscript(settings);
+        }
+    } catch (e) {
+        console.log(`[${videoId}] Error fetching video transcript:`, e);
+        returnData["error"] = `Error fetching video transcript: ${e.message}`;
+        return returnData;
+    }
+
+    // Return the data
     return returnData;
 }
 
