@@ -60,6 +60,25 @@
                 <b>Error:</b> <%= locals.errorMessage %>
             </div>
         <% } %>
+        <!-- Library -->
+        <!-- TODO: Only show book files, not all files -->
+        <div class="card mb-3 mb-md-4">
+            <% if (locals?.library === undefined || locals.library.length == 0) { %>
+                <div class="card-body">
+                    <h5 class="card-title">My library</h5>
+                    <p class="card-text">No books!</p>
+                </div>
+            <% } else { %>
+                <div class="card-body">
+                    <h5 class="card-title m-0">My library</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                <% for (const book of locals.library) { %>
+                    <li class="list-group-item"><%= book %></li>
+                <% } %>
+                </ul>
+            <% } %>
+        </div>
         <!-- Book download card -->
         <div class="card mb-3 mb-md-4">
             <div class="card-body">
@@ -69,7 +88,7 @@
                     <!-- YouTube video URL -->
                     <div class="mb-3">
                         <label for="scribe-video-url" class="form-label">YouTube video URL</label>
-                        <input type="url" class="form-control" id="scribe-video-url" name="url" placeholder="https://www.youtube.com/watch..." value="https://youtu.be/gzF7aHxk4Y4">
+                        <input type="url" class="form-control" id="scribe-video-url" name="url" placeholder="https://www.youtube.com/watch...">
                     </div>
                     <!-- File format -->
                     <div class="mb-3">

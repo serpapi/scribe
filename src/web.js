@@ -155,12 +155,13 @@ async function saveBook(req) {
 
 // Set up home page
 app.get(['/', '/index.html'], function (req, res) {
-    // TODO: Only show engines that are working on initialization, auto-select language from browser's setting
+    const library = fs.readdirSync(booksDir);
     res.render("index", {
         userLang: setLang(req.headers),
         outputFormats: outputFormats,
         supportedEngines: supportedEngines,
         supportedLangs: serpLangs,
+        library: library
     });
 });
 
@@ -168,12 +169,14 @@ app.get(['/', '/index.html'], function (req, res) {
 app.post("/", async function (req, res) {
     const convert = await saveBook(req);
     // Send result page
+    const library = fs.readdirSync(booksDir);
     res.render("index", {
         userLang: setLang(req.headers),
         outputFormats: outputFormats,
         supportedEngines: supportedEngines,
         supportedLangs: serpLangs,
-        errorMessage: convert?.error
+        errorMessage: convert?.error,
+        library: library
     });
 });
 
