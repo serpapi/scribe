@@ -95,8 +95,8 @@
                         <label for="scribe-format" class="form-label">File format</label>
                         <select class="form-select" id="scribe-format" name="format">
                             <% for(let format of locals.outputFormats ) { %>
-                                <option value="<%= format %>" <%=format==="epub" ? "selected" : "" %> >
-                                    <%= format %>
+                                <option value="<%= format.ext %>" <%=format.ext==="epub" ? "selected" : "" %> >
+                                    <%= format.name %>
                                 </option>
                                 <% } %>
                         </select>

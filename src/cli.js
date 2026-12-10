@@ -38,7 +38,7 @@ OPTIONS:
                            one of these: ${supportedEngines.join(", ")}.
 -o "/path/to/book.epub"    Path for the exported file.
 -format epub               The exported file format. Must be one of these formats:
-                           ${outputFormats.join(", ")}.
+                           ${outputFormats.map(i => i.ext).join(" ")}
 -lang "en-us"              The requested language for the video transcript. The video
                            may only be available in its original language.
 -login                     Log in with SerpApi and save API key to ~/.scribe-settings
@@ -139,10 +139,10 @@ async function main() {
     if (!args.hasOwnProperty("format")) {
         console.log("No output format specified, defaulting to ePub.");
         settings.outputFormat = "epub";
-    } else if (outputFormats.includes(args.format)) {
+    } else if (outputFormats.some(format => format.ext === args.format)) {
         settings.outputFormat = args.format;
     } else {
-        console.log(`Invalid format, try again with one of these options: ${outputFormats.join(', ')}`);
+        console.log(`Invalid format, try again with one of these options: ${outputFormats.map(i => i.ext).join(" ")}`);
         process.exit(1);
     }
     // Set the requested language

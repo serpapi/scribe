@@ -59,6 +59,7 @@ app.use(serveStatic(publicDir));
 app.use(express.urlencoded({ extended: true }));
 
 async function saveBook(req) {
+    console.group(req.body)
     let returnData = {};
     // Check for a valid video URL
     const videoId = youtubeRegex.exec(req.body.url)?.groups?.videoID;
@@ -122,9 +123,7 @@ async function saveBook(req) {
         return returnData;
     }
     // Set file title based on title, creator, and video ID
-    let ext;
-    (settings.outputFormat === "markdown") ? ext = "md" : ext = settings.outputFormat;
-    const fileName = `${settings.videoTitle} - ${settings.videoCreator} - ${videoId}.${ext}`;
+    const fileName = `${settings.videoTitle} - ${settings.videoCreator} - ${videoId}.${settings.outputFormat}`;
     settings.outputPath = path.resolve(booksDir, fileName);
     // Get video transcript with the requested engine
     console.log(`[${videoId}] Fetching video transcript...`);

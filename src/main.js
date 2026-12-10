@@ -25,7 +25,28 @@ import { error } from "node:console";
  */
 
 // List of valid supported export options
-export const outputFormats = ["markdown", "html", "epub", "txt", "rtf"];
+export const outputFormats = [
+    {
+        name: "Markdown",
+        ext: "md"
+    },
+    {
+        name: "HTML",
+        ext: "html"
+    },
+    {
+        name: "ePub",
+        ext: "epub"
+    },
+    {
+        name: "Plain text (TXT)",
+        ext: "txt"
+    },
+    {
+        name: "Rich Text Format (RTF)",
+        ext: "rtf"
+    }
+]
 
 // List of valid languages for SerpApi YouTube Video Transcript API
 export const serpLangs = supportedLangs;
@@ -102,7 +123,7 @@ export function saveFile(settings, bookText) {
             ["-f", "markdown+yaml_metadata_block", "-t", "rtf", "--standalone", "--wrap=none", "-o", outputFilePath],
             { input: bookText, encoding: 'utf8' }
         );
-    } else if (settings.outputFormat === "markdown") {
+    } else if (settings.outputFormat === "md") {
         // Markdown format, no conversion is needed
         outputFilePath = (settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.md`));
         fs.writeFileSync(outputFilePath, bookText);
