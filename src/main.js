@@ -46,13 +46,22 @@ export const outputFormats = [
         name: "Rich Text Format (RTF)",
         ext: "rtf"
     }
-]
+];
 
 // List of valid languages for SerpApi YouTube Video Transcript API
 export const serpLangs = supportedLangs;
 
 // List of valid engines for video data and transcriptions
-export const supportedEngines = ["serpapi", "ytdlp"];
+export const supportedEngines = [
+    {
+        name: "SerpApi",
+        id: "serpapi"
+    },
+    {
+        name: "yt-dlp",
+        id: "ytdlp"
+    }
+];
 
 // Regex to find video ID in a YouTube URL, demo: https://regex101.com/r/0Plpyd/1
 export const youtubeRegex = /^.*(youtu\.be\/|embed\/|shorts\/|\?v=|\&v=)(?<videoID>[^#\&\?]*).*/;

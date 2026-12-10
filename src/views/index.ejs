@@ -106,9 +106,9 @@
                         <label for="scribe-engine" class="form-label">Engine for extracting video information and transcript</label>
                         <select class="form-select" id="scribe-engine" name="engine">
                             <% for(let engine of locals.supportedEngines ) { %>
-                                <option value="<%= engine %>" <%=engine==="serpapi" ? "selected" : "" %> >
-                                    <%= engine %>
-                                        <%=engine==="serpapi" ? "(recommended)" : "" %>
+                                <option value="<%= engine.id %>" <%=engine.id==="serpapi" ? "selected" : "" %> >
+                                    <%= engine.name %>
+                                        <%=engine.id==="serpapi" ? "(recommended)" : "" %>
                                 </option>
                                 <% } %>
                         </select>

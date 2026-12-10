@@ -35,8 +35,7 @@ function showHelp() {
 
 OPTIONS:
 -engine "serpapi"          Engine to fetch video information and transcript. Must be
-                           one of these: ${supportedEngines.join(", ")}.
--o "/path/to/book.epub"    Path for the exported file.
+                           one of these: ${supportedEngines.map(i => i.id).join(" ")}
 -format epub               The exported file format. Must be one of these formats:
                            ${outputFormats.map(i => i.ext).join(" ")}
 -lang "en-us"              The requested language for the video transcript. The video
@@ -79,10 +78,10 @@ async function main() {
     if (!args.hasOwnProperty("engine")) {
         console.log("No engine specified, defaulting to SerpApi.");
         settings.engine = "serpapi";
-    } else if (supportedEngines.includes(args.engine)) {
+    } else if (supportedEngines.some(engine => engine.id === args.engine)) {
         settings.engine = args.engine;
     } else {
-        console.log(`Invalid engine, try again with one of these options: ${supportedEngines.join(', ')}`);
+        console.log(`Invalid engine, try again with one of these options: ${supportedEngines.map(i => i.id).join(" ")}`);
         process.exit(1);
     }
     // Check that selected engine is available and working

@@ -6,7 +6,7 @@ import express, { json } from "express";
 import serveStatic from "serve-static";
 import path from 'path';
 import fs from 'fs';
-import { loadEnvFile, env } from 'node:process';
+import { env } from 'node:process';
 import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getSerpVideoInfo, getYtdlpVideoInfo, getAccountInfo, getSerpTranscript, getYtdlpTranscript, saveFile } from "./main.js";
 
 const publicDir = path.resolve(import.meta.dirname, '../public');
@@ -59,7 +59,6 @@ app.use(serveStatic(publicDir));
 app.use(express.urlencoded({ extended: true }));
 
 async function saveBook(req) {
-    console.group(req.body)
     let returnData = {};
     // Check for a valid video URL
     const videoId = youtubeRegex.exec(req.body.url)?.groups?.videoID;
