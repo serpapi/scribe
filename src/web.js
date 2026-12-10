@@ -219,14 +219,8 @@ app.post("/delete", function (req, res) {
         fs.rmSync(bookFile);
         console.log(`[Server] Deleted book: ${requestedBook}`);
     }
-    // Send result page
-    res.render("index", {
-        userLang: setLang(req.headers),
-        outputFormats: outputFormats,
-        supportedEngines: supportedEngines,
-        supportedLangs: serpLangs,
-        library: getFileList()
-    });
+    // Redirect to home page when complete
+    res.redirect("/");
 })
 
 // Start the HTTP server
