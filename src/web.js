@@ -79,7 +79,7 @@ function getFileList() {
 /**
  * Save a book from a POST request.
  * @param {Request} req The HTTP request object from the client.
- * @returns {object} An object containing a "success" key if successful, or an "error" key if unsuccessful.
+ * @returns {Promise<object>} An object containing a "success" key if successful with the file path, or an "error" key if unsuccessful that contains a message.
  */
 async function saveBook(req) {
     let returnData = {};
@@ -161,8 +161,9 @@ async function saveBook(req) {
         return returnData;
     }
     // Write file
+    let savedFilePath;
     try {
-        const savedFilePath = saveFile(settings, bookText);
+        savedFilePath = saveFile(settings, bookText);
         console.log(`[${videoId}] Saved file: ${savedFilePath}`);
     } catch (e) {
         console.log(`[${videoId}] Error saving file:`, e);
@@ -170,7 +171,7 @@ async function saveBook(req) {
         return returnData;
     }
     // Return a success confirmation
-    returnData["success"] = "true";
+    returnData["success"] = path.basename(savedFilePath);
     return returnData;
 }
 
@@ -185,20 +186,48 @@ app.get(['/', '/index.html'], function (req, res) {
     });
 });
 
-// Handle requests
+// Handle book generation requests
 app.post("/", async function (req, res) {
     const convert = await saveBook(req);
     // Send result page
-    const library = fs.readdirSync(booksDir);
     res.render("index", {
         userLang: setLang(req.headers),
         outputFormats: outputFormats,
         supportedEngines: supportedEngines,
         supportedLangs: serpLangs,
         errorMessage: convert?.error,
-        library: getFileList
+        library: getFileList(),
+        latestBook: convert?.success
     });
 });
+
+// Handle book download requests
+app.get('/download/:book', function (req, res) {
+    const requestedBook = req.params.book;
+    const bookFile = path.join(booksDir, requestedBook);
+    if (fs.existsSync(bookFile)) {
+        res.download(bookFile);
+        console.log(`[Server] Downloading book: ${requestedBook}`);
+    }
+})
+
+// Handle book deletion requests
+app.post("/delete", function (req, res) {
+    const requestedBook = req.body.book;
+    const bookFile = path.join(booksDir, requestedBook);
+    if (fs.existsSync(bookFile)) {
+        fs.rmSync(bookFile);
+        console.log(`[Server] Deleted book: ${requestedBook}`);
+    }
+    // Send result page
+    res.render("index", {
+        userLang: setLang(req.headers),
+        outputFormats: outputFormats,
+        supportedEngines: supportedEngines,
+        supportedLangs: serpLangs,
+        library: getFileList()
+    });
+})
 
 // Start the HTTP server
 const port = (args?.port || 3500);
