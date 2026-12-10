@@ -58,6 +58,29 @@ app.use(serveStatic(publicDir));
 // Middleware to parse URL-encoded bodies (from HTML forms)
 app.use(express.urlencoded({ extended: true }));
 
+/**
+ * Gets the list of saved books.
+ * @returns {Array} List of file names for saved books.
+ */
+function getFileList() {
+    const allowedExtensions = new Set(outputFormats.map(f => `.${f.ext}`));
+    const files = fs.readdirSync(booksDir, { withFileTypes: true })
+        .filter(dirent => {
+            // Filter out directories
+            if (!dirent.isFile()) return false;
+            // Check file extension
+            const ext = path.extname(dirent.name).toLowerCase();
+            return allowedExtensions.has(ext);
+        })
+        .map(dirent => dirent.name); // Return just the filenames
+    return files;
+}
+
+/**
+ * Save a book from a POST request.
+ * @param {Request} req The HTTP request object from the client.
+ * @returns {object} An object containing a "success" key if successful, or an "error" key if unsuccessful.
+ */
 async function saveBook(req) {
     let returnData = {};
     // Check for a valid video URL
@@ -153,13 +176,12 @@ async function saveBook(req) {
 
 // Set up home page
 app.get(['/', '/index.html'], function (req, res) {
-    const library = fs.readdirSync(booksDir);
     res.render("index", {
         userLang: setLang(req.headers),
         outputFormats: outputFormats,
         supportedEngines: supportedEngines,
         supportedLangs: serpLangs,
-        library: library
+        library: getFileList()
     });
 });
 
@@ -174,7 +196,7 @@ app.post("/", async function (req, res) {
         supportedEngines: supportedEngines,
         supportedLangs: serpLangs,
         errorMessage: convert?.error,
-        library: library
+        library: getFileList
     });
 });
 
