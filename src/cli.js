@@ -34,14 +34,13 @@ function showHelp() {
     const helpMessage = `Usage: scribe "https://youtu.be/gzF7aHxk4Y4" [options...]
 
 OPTIONS:
--engine "serpapi"          Engine to fetch video information and transcript. Must be
-                           one of these: ${supportedEngines.map(i => i.id).join(" ")}
--format epub               The exported file format. Must be one of these formats:
-                           ${outputFormats.map(i => i.ext).join(" ")}
--lang "en-us"              The requested language for the video transcript. The video
-                           may only be available in its original language.
--o "/path/to/file.epub"    Set a custom file path for the exported file.
--login                     Log in with SerpApi and save API key to ~/.scribe-settings
+-e, --engine "serpapi"          Engine to fetch video information and transcript. Must
+                                be one of these: ${supportedEngines.map(i => i.id).join(" ")}
+-f, --format epub               The exported file format. Must be one of these formats:
+                                ${outputFormats.map(i => i.ext).join(" ")}
+-l, --lang "en-us"              The requested language for the video transcript.
+-o, --output "/path/file.epub"  A custom file path for the exported file.
+--login                         Log into SerpApi and save API key to ~/.scribe-settings.
 
 More information about Scribe:
 https://github.com/serpapi/scribe
@@ -65,7 +64,7 @@ async function main() {
     const args = getArgs();
     let settings = {};
     // Show help message if requested or missing parameters
-    if (!args.hasOwnProperty("url") || args.hasOwnProperty("help")) {
+    if (!args.hasOwnProperty("url") || args.hasOwnProperty("help"), args.hasOwnProperty("h")) {
         showHelp();
         return;
     }
@@ -76,11 +75,12 @@ async function main() {
         process.exit(1);
     }
     // Pick the engine for video data and transcription
-    if (!args.hasOwnProperty("engine")) {
+    const chosenEngine = args?.engine || args?.e || null;
+    if (!chosenEngine) {
         console.log("No engine specified, defaulting to SerpApi.");
         settings.engine = "serpapi";
-    } else if (supportedEngines.some(engine => engine.id === args.engine)) {
-        settings.engine = args.engine;
+    } else if (supportedEngines.some(engine => engine.id === chosenEngine)) {
+        settings.engine = chosenEngine;
     } else {
         console.log(`Invalid engine, try again with one of these options: ${supportedEngines.map(i => i.id).join(" ")}`);
         process.exit(1);
@@ -117,8 +117,9 @@ async function main() {
     }
     // Set default output directory, with override if specified
     settings.currentDir = path.resolve(process.cwd());
-    if (args.hasOwnProperty("o")) {
-        const customPath = path.resolve(process.cwd(), args.o);
+    if (args.hasOwnProperty("output") || args.hasOwnProperty("o")) {
+        const chosenPath = args?.output || args?.o;
+        const customPath = path.resolve(process.cwd(), chosenPath);
         const customDir = path.dirname(customPath);
         if (fs.existsSync(customDir)) {
             settings.outputPath = customPath;
@@ -136,21 +137,23 @@ async function main() {
         process.exit(1);
     }
     // Set the output format
-    if (!args.hasOwnProperty("format")) {
+    const chosenFormat = args?.format || args?.f || null;
+    if (!chosenFormat) {
         console.log("No output format specified, defaulting to ePub.");
         settings.outputFormat = "epub";
-    } else if (outputFormats.some(format => format.ext === args.format)) {
-        settings.outputFormat = args.format;
+    } else if (outputFormats.some(format => format.ext === chosenFormat)) {
+        settings.outputFormat = chosenFormat;
     } else {
         console.log(`Invalid format, try again with one of these options: ${outputFormats.map(i => i.ext).join(" ")}`);
         process.exit(1);
     }
     // Set the requested language
-    if (!args.hasOwnProperty("lang")) {
+    const chosenLang = args?.lang || args?.l || null;
+    if (!chosenLang) {
         console.log("No language specified, defaulting to US English (en-us).");
         settings.videoLang = "en-us";
-    } else if (serpLangs.some(lang => lang.language_code.toLowerCase() === args.lang.toLowerCase())) {
-        settings.videoLang = args.lang;
+    } else if (serpLangs.some(lang => lang.language_code.toLowerCase() === chosenLang.toLowerCase())) {
+        settings.videoLang = chosenLang;
     } else {
         console.log(`Invalid language, try again with one of these options: ${serpLangs.map(lang => lang.language_code).join(', ')}`);
         process.exit(1);

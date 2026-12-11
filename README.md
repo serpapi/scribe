@@ -34,13 +34,13 @@ scribe "https://youtu.be/gzF7aHxk4Y4"
 This saves a video in HTML format, with requested text in US English, using the SerpApi engine:
 
 ```shell
-scribe -engine serpapi -format html -lang en-us "https://youtu.be/gzF7aHxk4Y4"
+scribe --engine serpapi --format html --lang en-us "https://youtu.be/gzF7aHxk4Y4"
 ```
 
-You can use `-o` to set a custom output location, like this:
+You can use `-o` or `--output` to set a custom output location, like this:
 
 ```shell
-scribe -format epub -o "/Users/bob/Desktop/mybook.epub" "https://youtu.be/gzF7aHxk4Y4"
+scribe --format epub -o "/Users/bob/Desktop/mybook.epub" "https://youtu.be/gzF7aHxk4Y4"
 ```
 
 See the `--help` for all available options.
