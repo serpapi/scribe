@@ -208,6 +208,8 @@ app.get('/download/:book', function (req, res) {
     if (fs.existsSync(bookFile)) {
         res.download(bookFile);
         console.log(`[Server] Downloading book: ${requestedBook}`);
+    } else {
+        res.status(404).send("File not found.");
     }
 })
 
