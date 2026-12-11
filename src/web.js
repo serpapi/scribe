@@ -231,7 +231,7 @@ app.post("/delete", function (req, res) {
 })
 
 // Start the HTTP server
-const port = (args?.port || 3500);
+const port = (args?.port || args?.p || 3500);
 app.listen(port, () => {
     console.log(`[Server] Web UI is running: http://localhost:${port}`);
 });

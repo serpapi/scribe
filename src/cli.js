@@ -40,6 +40,7 @@ OPTIONS:
                            ${outputFormats.map(i => i.ext).join(" ")}
 -lang "en-us"              The requested language for the video transcript. The video
                            may only be available in its original language.
+-o "/path/to/file.epub"    Set a custom file path for the exported file.
 -login                     Log in with SerpApi and save API key to ~/.scribe-settings
 
 More information about Scribe:
