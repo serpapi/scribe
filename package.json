@@ -1,6 +1,6 @@
 {
   "name": "serpapi-scribe",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Convert a YouTube video into an eBook with SerpApi or yt-dlp.",
   "main": "src/cli.js",
   "files": [
