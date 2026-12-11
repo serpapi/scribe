@@ -1,10 +1,14 @@
 {
   "name": "scribe",
   "version": "1.0.0",
-  "description": "Convert a YouTube video into an eBook for easy reading.",
+  "description": "Convert a YouTube video into an eBook with SerpApi or yt-dlp.",
   "main": "src/cli.js",
+  "files": [
+    "public",
+    "src"
+  ],
   "scripts": {
-    "test": "mkdir -p test; node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format html -lang en-GB -engine serpapi -o test/serpapi.html; node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -format html -lang en-GB -engine ytdlp -o test/ytdlp.html;",
+    "test": "mkdir -p test; node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -f html -l en-GB -e serpapi -o test/serpapi.html; node src/cli.js 'https://youtu.be/gzF7aHxk4Y4' -f html -l en-GB -e ytdlp -o test/ytdlp.html;",
     "update-langs": "curl --output './src/serpapi-transcript-languages.json' 'https://serpapi.com/youtube-video-transcript-languages.json'"
   },
   "repository": {
@@ -21,6 +25,7 @@
     "rtf",
     "markdown",
     "md",
+    "html",
     "ereader",
     "e-reader"
   ],
