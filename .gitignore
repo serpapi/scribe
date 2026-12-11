@@ -160,3 +160,4 @@ books/
 
 # Extra files
 .DS_Store
+.npmrc
