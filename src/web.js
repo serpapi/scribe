@@ -52,6 +52,11 @@ if (!(fs.existsSync(booksDir))) {
     fs.mkdirSync(booksDir)
 }
 
+// Check if SerpApi is available
+if (!(env.SERPAPI_KEY)) {
+    console.log("[Server] API key for SerpApi not found in SERPAPI_KEY environment variable")
+}
+
 // Set up serve-static middleware to serve files from the 'public' folder
 app.use(serveStatic(publicDir));
 
