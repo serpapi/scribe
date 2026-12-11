@@ -15,7 +15,9 @@ Scribe uses the [YouTube Video API](https://serpapi.com/youtube-video-api) and [
 
 [Pandoc](https://pandoc.org/installing.html) must be installed, Scribe uses it for exporting to all file formats.
 
-If you want to use the SerpApi engine with the higher-quality transcription, [register for a free SerpApi account](https://serpapi.com/users/sign_up). The yt-dlp engine requires [installing yt-dlp](https://github.com/yt-dlp/yt-dlp#installation).
+If you want to use the SerpApi engine with the higher-quality transcription, [register for a free SerpApi account](https://serpapi.com/users/sign_up). You can log in with `scribe --login`, which saves the API key to `.scribe-settings` in your home directory.
+
+The yt-dlp engine requires [installing yt-dlp](https://github.com/yt-dlp/yt-dlp#installation).
 
 ## How to use the CLI app
 

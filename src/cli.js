@@ -63,6 +63,11 @@ async function saveApiKey(pathToFile) {
 async function main() {
     const args = getArgs();
     let settings = {};
+    // Run login process if the --login parameter is used
+    if (args.hasOwnProperty("login")) {
+        await saveApiKey(envFilePath);
+        return;
+    }
     // Show help message if requested or missing parameters
     if (!args.hasOwnProperty("url") || args.hasOwnProperty("help"), args.hasOwnProperty("h")) {
         showHelp();
@@ -88,9 +93,7 @@ async function main() {
     // Check that selected engine is available and working
     if (settings.engine === "serpapi") {
         // Get SerpApi API key
-        if (args.hasOwnProperty("login")) {
-            settings.serpApiKey = await saveApiKey(envFilePath);
-        } else if (env.SERPAPI_KEY) {
+        if (env.SERPAPI_KEY) {
             settings.serpApiKey = env.SERPAPI_KEY;
         } else {
             settings.serpApiKey = await saveApiKey(envFilePath);
