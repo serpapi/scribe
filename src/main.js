@@ -348,6 +348,21 @@ export async function getYtdlpTranscript(settings) {
     let thisParagraph = "";
     let thisParagraphStartMs;
     let i = 0;
+    // A paragraph ends at a sentence once it is longer than the minimum. Captions without any punctuation have no sentences, so their paragraphs end at any line once they are longer than the maximum
+    const minParagraphLength = 250;
+    const maxParagraphLength = 1000;
+    const isUnpunctuated = !json.events.some(event => (event?.segs || []).some(segment => /[.?!](\s|$)/.test(segment?.utf8 || "")));
+    // Add the current paragraph to the book and start a new one
+    const endParagraph = () => {
+        // For every 5 paragraphs, add a linked timestamp
+        if (i % 5 === 0) {
+            thisParagraph += ` ${convertTimestamp(settings.videoId, thisParagraphStartMs)}`;
+        }
+        bookText += `${thisParagraph}\n\n`;
+        thisParagraph = "";
+        thisParagraphStartMs = null;
+        i++;
+    };
     for (const event of json.events) {
         // 
         // Skip lines without any text strings
@@ -362,34 +377,28 @@ export async function getYtdlpTranscript(settings) {
             // Add the segment to the line
             line += segment.utf8;
         }
-        // Set this as the paragraph's video start time, if one is not already present
-        if (!thisParagraphStartMs) thisParagraphStartMs = event.tStartMs;
         // Replace line breaks with spaces
         line = line.replaceAll("\n", "");
         // Remove leading line dash from some lines
         line = line.replace(/^\s*-\s*/, "");
+        // Skip lines that are empty or only whitespace, so they can't set the paragraph's start time
+        if (line.trim() === "") continue;
         // Skip lines in the transcript that are only sounds, like "[upbeat music]" or "[laughing]"
         if (isSoundOnly(line)) continue;
         if (thisParagraph === "") {
-            // This line starts a new paragraph
+            // This line starts a new paragraph, so its time is the paragraph's video start time
             thisParagraph = line;
-        } else if (thisParagraph.length > 250 && (line.endsWith(".") || line.endsWith("?"))) {
-            // This line should end the paragraph and start a new one
-            thisParagraph += ` ${line}`;
-            // For every 5 paragraphs, add a linked timestamp
-            if (i % 5 === 0) {
-                thisParagraph += ` ${convertTimestamp(settings.videoId, thisParagraphStartMs)}`;
-            }
-            // Start new paragraph
-            bookText += `${thisParagraph}\n\n`;
-            thisParagraph = "";
-            thisParagraphStartMs = null;
-            i++;
+            thisParagraphStartMs = event.tStartMs;
         } else {
+            const endsSentence = /[.?!]$/.test(line);
+            const endsParagraph = (thisParagraph.length > minParagraphLength && endsSentence) || (thisParagraph.length > maxParagraphLength && isUnpunctuated);
             // Add this line to the current paragraph
             thisParagraph += ` ${line}`;
+            if (endsParagraph) endParagraph();
         }
     }
+    // Keep the text after the last full paragraph
+    if (thisParagraph.trim() !== "") endParagraph();
     // Fix duplicate spaces
     bookText = bookText.replaceAll("  ", " ");
     // Add a chapter at the end for the video description
