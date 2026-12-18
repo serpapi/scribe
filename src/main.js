@@ -162,6 +162,18 @@ export async function getAccountInfo(apiKey) {
 }
 
 /**
+ * Quote a string, or an array of strings, as YAML whose values Pandoc reads as literal text.
+ * Pandoc parses metadata values as Markdown, so ASCII punctuation is backslash-escaped first.
+ * JSON strings and arrays are valid YAML.
+ * @param {string|string[]} value The text, or a list of texts.
+ * @returns {string} A YAML double-quoted string, or a flow list of them.
+ */
+function yamlText(value) {
+    const escape = text => String(text).replace(/[!-\/:-@\[-`{-~]/g, "\\$&");
+    return JSON.stringify(Array.isArray(value) ? value.map(escape) : escape(value));
+}
+
+/**
  * Create the metadata block and initial text for the book in Pandoc's expected format.
  * Documentation: https://pandoc.org/MANUAL.html#extension-yaml_metadata_block
  * @param {VideoSettings} settings A videoSettings object.
@@ -169,10 +181,10 @@ export async function getAccountInfo(apiKey) {
  */
 function createMarkdownHeader(settings) {
     return `---
-title: "${settings.videoTitle}"
-author: "${settings.videoCreator}"
+title: ${yamlText(settings.videoTitle)}
+author: ${yamlText(settings.videoCreator)}
 date: ${settings.videoDate}
-keywords: [${settings?.videoTags ? settings.videoTags.toString() : ""}]
+keywords: ${yamlText(settings?.videoTags || [])}
 ---
 
 **This file was converted with SerpApi Scribe: [https://github.com/serpapi/scribe](https://github.com/serpapi/scribe)**
