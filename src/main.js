@@ -327,7 +327,9 @@ export async function getYtdlpTranscript(settings) {
 
         const match = list[key]?.find((t) => t.ext === "json3");
         if (match) {
-            subtitleUrl = match.url
+            // Use the creator's captions when they match, and automatic captions only as a fallback
+            subtitleUrl = match.url;
+            break;
         }
     }
     // Download the subtitles file
