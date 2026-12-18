@@ -214,12 +214,13 @@ export function getYtdlpVideoInfo(videoId) {
     try {
         const out = execFileSync(
             "yt-dlp",
-            ["-J", "--no-warnings", "--skip-download", videoId],
+            ["-J", "--no-warnings", "--skip-download", "--", videoId],
             { maxBuffer: 256 * 1024 * 1024 }
         );
         result = JSON.parse(out);
-    } catch {
-        throw new Error(error);
+    } catch (error) {
+        const ytdlpMessage = error?.stderr?.toString().trim();
+        throw new Error(ytdlpMessage || error.message);
     }
     // Check if YouTube's chapters should be ignored
     // YouTube requires that manual chapters go in the description and start with "00:00", so we can check that: https://support.google.com/youtube/answer/9884579?hl=en
