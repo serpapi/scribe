@@ -182,13 +182,19 @@ export async function getAccountInfo(apiKey) {
  * @returns {string} A multi-line string of the YAML block and intro text.
  */
 function createMarkdownHeader(settings) {
+    // Create keyword list
+    let keywordStr = "";
+    if (settings?.videoTags) {
+        keywordStr = settings.videoTags.map((tag) => `"${tag.replaceAll('"','')}"`).join(",");
+    }
+    // Create YAML metadata block
     return `---
 title: |
   ${settings.videoTitle}
 author: | 
   ${settings.videoCreator}
 date: ${settings.videoDate}
-keywords: [${settings?.videoTags ? settings.videoTags.toString() : ""}]
+keywords: [${keywordStr}]
 ---
 
 **This file was converted with SerpApi Scribe: [https://github.com/serpapi/scribe](https://github.com/serpapi/scribe)**
