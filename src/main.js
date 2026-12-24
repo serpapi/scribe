@@ -207,21 +207,12 @@ keywords: [${keywordStr}]
 function convertTimestamp(videoId, timeMs, timeText = null) {
     let timestamp = Math.floor(timeMs / 1000);
     // Create human-readable timestamp if it's not provided
-    // Source: https://stackoverflow.com/a/57525637
     if (!timeText) {
-        // Get hours from milliseconds
-        var hours = timeMs / (1000 * 60 * 60);
-        var absoluteHours = Math.floor(hours);
-        var h = absoluteHours > 9 ? absoluteHours : '0' + absoluteHours;
-        // Get remainder from hours and convert to minutes
-        var minutes = (hours - absoluteHours) * 60;
-        var absoluteMinutes = Math.floor(minutes);
-        var m = absoluteMinutes > 9 ? absoluteMinutes : '0' + absoluteMinutes;
-        // Get remainder from minutes and convert to seconds
-        var seconds = (minutes - absoluteMinutes) * 60;
-        var absoluteSeconds = Math.floor(seconds);
-        var s = absoluteSeconds > 9 ? absoluteSeconds : '0' + absoluteSeconds;
-        timeText = "00" ? m + ':' + s : h + ':' + m + ':' + s;
+        const h = String(Math.floor(timestamp / 3600)).padStart(2, '0');
+        const m = String(Math.floor(timestamp / 60) % 60).padStart(2, '0');
+        const s = String(timestamp % 60).padStart(2, '0');
+        // Only show the hours if the timestamp is an hour or longer
+        timeText = h === "00" ? m + ':' + s : h + ':' + m + ':' + s;
     }
     return `[[${timeText}](https://youtu.be/${videoId}?t=${timestamp})]`;
 }
