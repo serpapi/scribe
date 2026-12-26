@@ -1,5 +1,7 @@
-import { execSync, execFileSync } from "node:child_process";
-import fs from 'node:fs';
+import { execSync, execFile } from "node:child_process";
+import fs from 'node:fs/promises';
+import { pipeline } from 'node:stream/promises';
+import { promisify } from 'node:util';
 import path from 'path';
 import supportedLangs from './serpapi-transcript-languages.json' with { type: 'json' };
 import { error } from "node:console";
@@ -104,54 +106,76 @@ export function checkCmdExists(command) {
     }
 }
 
+const run = promisify(execFile);
+
+// Keep the previous one-process-at-a-time limit without blocking HTTP requests.
+// A failed command must not prevent the next conversion from starting.
+let idle = Promise.resolve();
+function runConverter(command, args, options, input) {
+    const result = idle.then(async () => {
+        const pending = run(command, args, options);
+        if (input === undefined || !pending.child.stdin) return (await pending).stdout;
+
+        // Wait for both the process and its input pipe. If Pandoc exits early,
+        // report the conversion error rather than the resulting broken pipe.
+        const [processResult, writeResult] = await Promise.allSettled([
+            pending,
+            pipeline([input], pending.child.stdin)
+        ]);
+        if (processResult.status === "rejected") throw processResult.reason;
+        if (writeResult.status === "rejected") throw writeResult.reason;
+        return processResult.value.stdout;
+    });
+    idle = result.then(() => {}, () => {});
+    return result;
+}
+
 /**
  * Saves the book in the specified file format using Pandoc, and returns the absolute path to the file.
- * @param {VideoSettings} settings The video settings configuration. This reads the `setting.outputFormat` key.
+ * @param {VideoSettings} settings The video settings configuration.
  * @param {string} bookText The Markdown-formatted text for the book.
- * @returns {string} The absolute path to the file.
+ * @returns {Promise<string>} The absolute path to the file.
  */
-export function saveFile(settings, bookText) {
-    let outputFilePath;
+export async function saveFile(settings, bookText) {
     const defaultFileName = sanitizeFilename(`${settings.videoTitle} ${settings.videoId}`);
-    if (settings.outputFormat === "epub") {
-        // ePub format
-        // This adds a random UUID to prevent issues with Send to Kindle: https://www.amimetic.co.uk/blog/kindle-ready-ebooks-from-markdown
-        outputFilePath = (settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.epub`));
-        execFileSync(
-            "pandoc",
-            ["-f", "markdown+yaml_metadata_block", "-t", "epub3", "--metadata", `uuid='${crypto.randomUUID()}'`, "--table-of-contents=true", "-o", outputFilePath],
-            { input: bookText, encoding: 'utf8' }
-        );
-    } if (settings.outputFormat === "html") {
-        // HTML format
-        outputFilePath = (settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.html`));
-        execFileSync(
-            "pandoc",
-            ["-f", "markdown+yaml_metadata_block", "-t", "html", "--standalone", "--wrap=none", "--table-of-contents=true", "-o", outputFilePath],
-            { input: bookText, encoding: 'utf8' }
-        );
-    } else if (settings.outputFormat === "txt") {
-        // Plain text format
-        outputFilePath = (settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.txt`));
-        execFileSync(
-            "pandoc",
-            ["-f", "markdown+yaml_metadata_block", "-t", "plain", "--wrap=none", "-o", outputFilePath],
-            { input: bookText, encoding: 'utf8' }
-        );
-    } else if (settings.outputFormat === "rtf") {
-        // Rich Text Format
-        outputFilePath = (settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.rtf`));
-        execFileSync(
-            "pandoc",
-            ["-f", "markdown+yaml_metadata_block", "-t", "rtf", "--standalone", "--wrap=none", "-o", outputFilePath],
-            { input: bookText, encoding: 'utf8' }
-        );
-    } else if (settings.outputFormat === "md") {
-        // Markdown format, no conversion is needed
-        outputFilePath = (settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.md`));
-        fs.writeFileSync(outputFilePath, bookText);
+    const outputFilePath = settings.outputPath || path.resolve(settings.currentDir, `${defaultFileName}.${settings.outputFormat}`);
+    let args;
+    switch (settings.outputFormat) {
+        case "epub":
+            // A random UUID prevents issues with Send to Kindle.
+            args = ["epub3", "--metadata", `uuid='${crypto.randomUUID()}'`, "--table-of-contents=true"];
+            break;
+        case "html":
+            args = ["html", "--standalone", "--wrap=none", "--table-of-contents=true"];
+            break;
+        case "txt":
+            args = ["plain", "--wrap=none"];
+            break;
+        case "rtf":
+            args = ["rtf", "--standalone", "--wrap=none"];
+            break;
+        case "md":
+            await fs.writeFile(outputFilePath, bookText);
+            return outputFilePath;
+        default:
+            throw new Error("Invalid output format");
     }
+    await runConverter("pandoc", ["-f", "markdown+yaml_metadata_block", "-t", ...args, "-o", outputFilePath], {}, bookText);
     return outputFilePath;
+}
+
+// The library remains readable during conversion. Publish only a completed
+// file, on the same filesystem, so failed replacements leave the old book intact.
+export async function saveLibraryBook(settings, bookText) {
+    const dir = await fs.mkdtemp(path.join(path.dirname(settings.outputPath), ".scribe-"));
+    try {
+        const outputPath = path.join(dir, path.basename(settings.outputPath));
+        await saveFile({ ...settings, outputPath }, bookText);
+        await fs.rename(outputPath, settings.outputPath);
+        return settings.outputPath;
+    } finally {
+        await fs.rm(dir, { recursive: true, force: true });
+    }
 }
 
 /**
@@ -229,12 +253,12 @@ function convertTimestamp(videoId, timeMs, timeText = null) {
 /**
  * Get information about a YouTube video with an installed copy of yt-dlp, returned in a JSON object ready for appending to a VideoSettings object.
  * @param {string} videoId The ID of the YouTube video.
- * @returns {object}
+ * @returns {Promise<object>}
  */
-export function getYtdlpVideoInfo(videoId) {
+export async function getYtdlpVideoInfo(videoId) {
     let result;
     try {
-        const out = execFileSync(
+        const out = await runConverter(
             "yt-dlp",
             ["-J", "--no-warnings", "--skip-download", "--", videoId],
             { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }
