@@ -7,7 +7,7 @@ import serveStatic from "serve-static";
 import path from 'path';
 import fs from 'fs';
 import { env } from 'node:process';
-import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getSerpVideoInfo, getYtdlpVideoInfo, getAccountInfo, getSerpTranscript, getYtdlpTranscript, saveFile, sanitizeFilename } from "./main.js";
+import { getArgs, supportedEngines, outputFormats, serpLangs, checkCmdExists, youtubeRegex, getSerpVideoInfo, getYtdlpVideoInfo, getAccountInfo, getSerpTranscript, getYtdlpTranscript, saveLibraryBook, sanitizeFilename } from "./main.js";
 
 const publicDir = path.resolve(import.meta.dirname, '../public');
 const booksDir = path.resolve(import.meta.dirname, '../books');
@@ -141,7 +141,7 @@ async function saveBook(req) {
         if (settings.engine === "serpapi") {
             videoInfo = await getSerpVideoInfo(settings.videoId, settings.serpApiKey, settings.videoLang);
         } else if (settings.engine === "ytdlp") {
-            videoInfo = getYtdlpVideoInfo(settings.videoId);
+            videoInfo = await getYtdlpVideoInfo(settings.videoId);
         }
         settings = { ...settings, ...videoInfo };
     } catch (e) {
@@ -168,7 +168,7 @@ async function saveBook(req) {
     // Write file
     let savedFilePath;
     try {
-        savedFilePath = saveFile(settings, bookText);
+        savedFilePath = await saveLibraryBook(settings, bookText);
         console.log(`[${videoId}] Saved file: ${savedFilePath}`);
     } catch (e) {
         console.log(`[${videoId}] Error saving file:`, e);

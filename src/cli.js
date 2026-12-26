@@ -167,7 +167,7 @@ async function main() {
     if (settings.engine === "serpapi") {
         videoInfo = await getSerpVideoInfo(settings.videoId, settings.serpApiKey, settings.videoLang);
     } else if (settings.engine === "ytdlp") {
-        videoInfo = getYtdlpVideoInfo(settings.videoId);
+        videoInfo = await getYtdlpVideoInfo(settings.videoId);
     }
     settings = { ...settings, ...videoInfo };
     // Get video transcript
@@ -178,7 +178,7 @@ async function main() {
         bookText = await getYtdlpTranscript(settings);
     }
     // Write file
-    let savedFilePath = saveFile(settings, bookText);
+    let savedFilePath = await saveFile(settings, bookText);
     console.log(`Saved file: ${savedFilePath}`);
 }
 
