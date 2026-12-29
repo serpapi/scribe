@@ -206,7 +206,9 @@ keywords: [${keywordStr}]
 }
 
 /**
- * Create a timestamp like "0:44:46" from a millisecond position in a YouTube video, and wrap it in a Markdown-formatted link to the video at that position. If Intl.DurationFormat is not supported, the timestamp is just seconds.
+ * Create a timestamp like "0:44:46" from a millisecond position in a YouTube video, and wrap it in a Markdown-formatted link to the video at that position.
+ * 
+ * If Intl.DurationFormat is not supported, the timestamp is rounded to the nearest minute.
  * @param {string} videoId The YouTube video ID.
  * @param {number} timeMs The video position in milliseconds.
  * @param {string | null} timeLabel The optional timestamp provided by the source video information.
@@ -226,7 +228,7 @@ function createTimestamp(videoId, timeMs, timeLabel = null) {
             daysDisplay: "auto"
         });
     } else if (!timeLabel) {
-        timeLabel = seconds;
+        timeLabel = `${Math.floor(timeMs / 1000 / 60)}m`;
     }
     return `[[${timeLabel}](https://youtu.be/${videoId}?t=${seconds})]`;
 }
