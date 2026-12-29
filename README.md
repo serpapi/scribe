@@ -112,16 +112,18 @@ If the yt-dlp engine stops working, stop the container and start it again, which
 
 ## How to use the CLI app
 
-In your system's Terminal application or PowerShell, you can run the help command to see all available options:
-
-```shell
-scribe --help
-```
-
-The basic usage is just adding a YouTube video URL to the end of the command, like this:
+In your system's Terminal application or PowerShell, the basic usage is running `scribe` with a YouTube video URL at the end, like this:
 
 ```shell
 scribe "https://youtu.be/gzF7aHxk4Y4"
+```
+
+SerpApi is the default engine for retrieving video information and transcripts. It requires [creating a free SerpApi account](https://serpapi.com/users/sign_up) and copying your [API key](https://serpapi.com/manage-api-key) into Scribe when requested.
+
+If you want to use the yt-dlp engine instead, which does not require an account but creates lower-quality transcripts, add `--engine ytdlp` to the command:
+
+```shell
+scribe --engine ytdlp "https://youtu.be/gzF7aHxk4Y4"
 ```
 
 This saves a video in HTML format, with requested text in US English, using the SerpApi engine:
@@ -136,7 +138,7 @@ You can use `-o` or `--output` to set a custom output location, like this:
 scribe --format epub -o "/Users/bob/Desktop/mybook.epub" "https://youtu.be/gzF7aHxk4Y4"
 ```
 
-See the `--help` for all available options.
+See `scribe --help` for all available options.
 
 ## How to use the web app
 
