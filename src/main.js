@@ -2,7 +2,7 @@ import { execSync, execFileSync } from "node:child_process";
 import fs from 'node:fs';
 import path from 'path';
 import supportedLangs from './serpapi-transcript-languages.json' with { type: 'json' };
-import { error } from "node:console";
+import 'temporal-polyfill/global';
 
 /**
  * @typedef {Object} VideoSettings
@@ -185,6 +185,7 @@ function createMarkdownHeader(settings) {
     // Create keyword list
     let keywordStr = "";
     if (settings?.videoTags) {
+        // Convert the keyword array into a comma-separated list wrapped in quotation marks, replacing any quotation marks in the keywords
         keywordStr = settings.videoTags.map((tag) => `"${tag.replaceAll('"','')}"`).join(",");
     }
     // Create YAML metadata block
@@ -204,26 +205,30 @@ keywords: [${keywordStr}]
 `;
 }
 
-function convertTimestamp(videoId, timeMs, timeText = null) {
-    let timestamp = Math.floor(timeMs / 1000);
+/**
+ * Create a timestamp like "0:44:46" from a millisecond position in a YouTube video, and wrap it in a Markdown-formatted link to the video at that position. If Intl.DurationFormat is not supported, the timestamp is just seconds.
+ * @param {string} videoId The YouTube video ID.
+ * @param {number} timeMs The video position in milliseconds.
+ * @param {string | null} timeLabel The optional timestamp provided by the source video information.
+ * @returns 
+ */
+function createTimestamp(videoId, timeMs, timeLabel = null) {
+    const seconds = Math.floor(timeMs / 1000);
     // Create human-readable timestamp if it's not provided
-    // Source: https://stackoverflow.com/a/57525637
-    if (!timeText) {
-        // Get hours from milliseconds
-        var hours = timeMs / (1000 * 60 * 60);
-        var absoluteHours = Math.floor(hours);
-        var h = absoluteHours > 9 ? absoluteHours : '0' + absoluteHours;
-        // Get remainder from hours and convert to minutes
-        var minutes = (hours - absoluteHours) * 60;
-        var absoluteMinutes = Math.floor(minutes);
-        var m = absoluteMinutes > 9 ? absoluteMinutes : '0' + absoluteMinutes;
-        // Get remainder from minutes and convert to seconds
-        var seconds = (minutes - absoluteMinutes) * 60;
-        var absoluteSeconds = Math.floor(seconds);
-        var s = absoluteSeconds > 9 ? absoluteSeconds : '0' + absoluteSeconds;
-        timeText = "00" ? m + ':' + s : h + ':' + m + ':' + s;
+    if (!timeLabel && Temporal && ("DurationFormat" in Intl)) {
+        let duration = Temporal.Duration.from({ milliseconds: timeMs });
+        // Distribute the milliseconds across days, hours, minutes, and seconds
+        duration = duration.round({ largestUnit: "days", smallestUnit: "seconds" });
+        // Display the duration as a digital timestamp
+        timeLabel = duration.toLocaleString("en-US", {
+            style: "digital",
+            hoursDisplay: "auto",
+            daysDisplay: "auto"
+        });
+    } else if (!timeLabel) {
+        timeLabel = seconds;
     }
-    return `[[${timeText}](https://youtu.be/${videoId}?t=${timestamp})]`;
+    return `[[${timeLabel}](https://youtu.be/${videoId}?t=${seconds})]`;
 }
 
 /**
@@ -403,7 +408,7 @@ export async function getYtdlpTranscript(settings) {
             thisParagraph += ` ${line}`;
             // For every 5 paragraphs, add a linked timestamp
             if (i % 5 === 0) {
-                thisParagraph += ` ${convertTimestamp(settings.videoId, thisParagraphStartMs)}`;
+                thisParagraph += ` ${createTimestamp(settings.videoId, thisParagraphStartMs)}`;
             }
             // Start new paragraph
             bookText += `${thisParagraph}\n\n`;
@@ -487,7 +492,7 @@ export async function getSerpTranscript(settings) {
             bookText += value.snippet;
             // For every 10 snippets, add a linked timestamp
             if (i % 10 === 0) {
-                bookText += ` ${convertTimestamp(settings.videoId, value.start_ms, value.start_time_text)}`;
+                bookText += ` ${createTimestamp(settings.videoId, value.start_ms, value.start_time_text)}`;
             }
             bookText += "\n\n";
         }
