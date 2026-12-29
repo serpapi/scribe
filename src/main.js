@@ -206,22 +206,21 @@ keywords: [${keywordStr}]
 }
 
 /**
- * Create a timestamp like "0:44:46" from a millisecond position in a YouTube video, and wrap it in a Markdown-formatted link to the video at that position.
+ * Create a timestamp like "1:44:46" from a millisecond position in a YouTube video, and wrap it in a Markdown-formatted link to the video at that position.
  * 
  * If Intl.DurationFormat is not supported, the timestamp is rounded to the nearest minute.
  * @param {string} videoId The YouTube video ID.
  * @param {number} timeMs The video position in milliseconds.
  * @param {string | null} timeLabel The optional timestamp provided by the source video information.
- * @returns 
+ * @returns {string}
  */
 function createTimestamp(videoId, timeMs, timeLabel = null) {
-    const seconds = Math.floor(timeMs / 1000);
-    // Create human-readable timestamp if it's not provided
+    // Create human-readable timestamp, if it's not provided
     if (!timeLabel && Temporal && ("DurationFormat" in Intl)) {
         let duration = Temporal.Duration.from({ milliseconds: timeMs });
         // Distribute the milliseconds across days, hours, minutes, and seconds
         duration = duration.round({ largestUnit: "days", smallestUnit: "seconds" });
-        // Display the duration as a digital timestamp
+        // Display the duration as a digital timestamp, with the hour (or day, for incredibly long videos) only shown if required
         timeLabel = duration.toLocaleString("en-US", {
             style: "digital",
             hoursDisplay: "auto",
@@ -230,6 +229,8 @@ function createTimestamp(videoId, timeMs, timeLabel = null) {
     } else if (!timeLabel) {
         timeLabel = `${Math.floor(timeMs / 1000 / 60)}m`;
     }
+    // Create Markdown link to video
+    const seconds = Math.floor(timeMs / 1000);
     return `[[${timeLabel}](https://youtu.be/${videoId}?t=${seconds})]`;
 }
 
